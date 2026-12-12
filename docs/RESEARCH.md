@@ -1,87 +1,101 @@
 # Research Notes
 
-- Status: initial research snapshot; revalidate before implementation.
+- Status: research reports completed for Issues #1–#5; owner review and runtime spikes remain.
 - Last reviewed: 2026-12-13
 
-## 1. Fabric official toolchain
+## Research reports
 
-Official sources:
-- [Fabric Develop](https://fabricmc.net/develop/)
-- [Fabric project creation](https://docs.fabricmc.net/develop/getting-started/creating-a-project)
-- [Fabric Loom documentation](https://docs.fabricmc.net/develop/loom/)
-- [Fabric example mod](https://github.com/FabricMC/fabric-example-mod)
+1. [Minecraft 26.2 Fabric toolchain](research/01-fabric-262-toolchain.md)
+2. [Block-model and quad capture feasibility](research/02-model-capture-feasibility.md)
+3. [Scene schema v1 and coordinate conventions](research/03-scene-schema-v1.md)
+4. [Capture threading and memory design](research/04-threading-memory-design.md)
+5. [Code, dependency and asset provenance policy](research/05-licensing-provenance-policy.md)
 
-Findings:
-- Fabric provides a project generator and an official example repository. A new template must offer value beyond a minimal starter.
-- Loom manages Minecraft development dependencies, mappings, development runs, remapping, and related build tasks.
-- Current Fabric documentation describes separate client/common source sets to reduce accidental client-only references from server-loadable code.
-- Current documentation uses Java 25 for modern Minecraft development.
-- The Fabric Develop page currently advertises a newer game/toolchain line than the project's proposed 26.2 target. Do not silently change the product target; verify the exact 26.2-compatible Loader, API, Loom, mappings and Gradle versions before implementation.
+## Consolidated findings
 
-## 2. PluginTemplate patterns worth adopting
+### Issue #1 — Toolchain
+
+- Keep Minecraft 26.2 as the proposed target.
+- Candidate baseline: Java 25, Loader 0.19.3, Fabric API 0.161.1+26.2, Loom 1.17 line, Gradle 9.5.1, unobfuscated names and net.fabricmc.fabric-loom.
+- Exact Loom patch and clean 26.2 client launch still require a disposable spike.
+- Do not create Gradle files or change the target version during research.
+
+### Issue #2 — Capture feasibility
+
+- Ordinary baked block models are a credible P0 path.
+- Meshify independently declares 26.2 support and baked-model export; treat it as implementation precedent only.
+- P0 does not promise complete visual reproduction. Fluids, block entities, special renderers, animation, lighting and custom mod renderers need explicit adapters or diagnostics.
+- Avoid raw OpenGL and framebuffer scraping. Use model/resource extraction and verify thread ownership on the exact target.
+- A disposable real-client spike remains required.
+
+### Issue #3 — Scene contract
+
+- Proposed basis: right-handed, +X east, +Y up, +Z south/forward.
+- One Minecraft block maps to one meter in GLB; origin is the capture region's minimum corner.
+- Matrices use column vectors and column-major serialization; triangle winding and normals are defined.
+- Scene schema v1 includes metadata, bounds, nodes, meshes, materials, textures and diagnostics.
+- Texture provenance is per asset; embedding does not imply redistribution permission.
+- This remains proposed until owner review; do not treat it as frozen.
+
+### Issue #4 — Threading and memory
+
+- Capture reads live Minecraft state only in the proven game/render-owned context.
+- Workers consume immutable Minecraft-independent buffers only.
+- Initial experiment targets 1–2 ms per tick (3 ms ceiling), 256–1,024 positions per batch, 64³ volume ceiling, 256 MiB raw Scene buffers and 512 MiB total working set.
+- These are provisional guardrails, not performance guarantees. Benchmark and revise before P0.
+- Missing chunks and resource reloads must never silently become air or stale data.
+
+### Issue #5 — Licensing and provenance
+
+- Fabric API and Loader repositories declare Apache-2.0; Loom declares MIT.
+- Meshify is MIT but documents pos2obj ancestry and attribution; no code copying without file-level provenance review.
+- Minecraft, resource-pack and mod assets are separate from code licenses.
+- Local export, private upload and public redistribution are distinct workflows; private-by-default is not a rights grant.
+- Unknown asset redistribution status must fail closed for public upload.
+- Product source license and future template license remain owner decisions; no LICENSE file was changed.
+
+## Existing PluginTemplate research
 
 Reviewed:
-- `OrzMC/PluginTemplate/README.md`
-- `docs/architecture.md`
-- `template-manifest.json`
-- `docs/initializer.md`
-- `docs/template-upgrades.md`
-- `docs/roadmap.md`
+- OrzMC/PluginTemplate README
+- docs/architecture.md
+- template-manifest.json
+- docs/initializer.md
+- docs/template-upgrades.md
+- docs/roadmap.md
 
 Reusable governance patterns:
-- agent-friendly, evidence-based workflow
-- independent core and platform adapter boundary
+- agent-friendly evidence-based workflow
+- independent core/platform boundary
 - lifecycle/resource ownership
-- safe dry-run-first project initializer
+- dry-run-first initializer
 - immutable generation provenance
-- explicit managed/user/protected path ownership
-- three-way merge and stop-on-conflict upgrade policy
-- isolated runtime acceptance rather than relying only on compilation
+- managed/user/protected path ownership
+- three-way merge and stop-on-conflict upgrades
+- isolated runtime acceptance
 - maintenance scope and explicit roadmap gates
 
 Not directly reusable:
-- Paper plugin lifecycle, Bukkit command model, plugin.yml, Folia scheduler adapters, MockBukkit tests, Hangar plugin configuration.
-- Those are platform-specific and must not leak into a Fabric template.
+- Paper plugin lifecycle, Bukkit command model, plugin.yml, Folia scheduler adapters, MockBukkit tests and Hangar-specific configuration.
 
-## 3. Meshify technical reference
+## Meshify review
 
-Reference repository: https://github.com/BakerIsCoding/Meshify
+Reference: https://github.com/BakerIsCoding/Meshify
 
-Previous source-level review indicates Meshify's project history references pos2obj and its repository uses an MIT license with attribution context that must be preserved if any code is reused. This is not a blanket permission to reuse all upstream or Minecraft-derived assets.
+The current README describes a client-side Fabric mod that exports vanilla/modded baked models and has separate handling for fluids and block entities. It declares support for Minecraft 26.2. The repository LICENSE is MIT and attributes the original Pos2Obj Region Exporter author; the README says Meshify is based on pos2obj.
 
-Potential ideas to independently validate:
-- client-side region selection
-- baked model / quad geometry extraction
-- special block and entity adapters
-- texture atlas handling
-- OBJ/MTL and GLB output
-- incremental task progress
-- real client-side tests
-
-Recommended treatment:
+Treatment:
 - use as a technical reference, not a runtime dependency or direct fork
-- prefer clean-room implementation from documented behavior and public APIs
-- if any code is considered for reuse, perform file-level provenance and license review, retain required notices, and document modifications
-- separately audit Minecraft vanilla textures, resource packs, mod assets, and user-submitted content
+- prefer clean-room implementation
+- if reuse is proposed, inspect file-level history and upstream provenance and retain required notices
+- separately audit all Minecraft, resource-pack and mod assets
 
-## 4. Key risks and unknowns
+## Research exit criteria
 
-| Risk | Why it matters | Required evidence |
-|---|---|---|
-| Rendering/model API changes | Capture may break between game releases | compile and runtime spike against exact target |
-| Baked model fidelity | Tint, UV, transforms, culling and custom renderers can be lost | golden captures and independent GLB viewer |
-| Modded blocks | Missing mod APIs/assets can make builds incomplete | explicit capability and fallback policy |
-| Large selections | Geometry and texture buffers can exhaust heap | memory profiling and chunked snapshot spike |
-| Thread misuse | World/render state is not safe on arbitrary workers | explicit thread assertions and tests |
-| Asset redistribution | Game/resource-pack assets may be copyrighted | opt-in publishing and provenance/takedown policy |
-| Template over-abstraction | Product-specific assumptions contaminate future projects | second-project validation before extraction |
-
-## 5. Research exit criteria
-
-The research phase is complete only when:
-- exact target toolchain is pinned with official release evidence
-- capture API feasibility is demonstrated in a disposable technical spike
-- Scene coordinate/material/texture semantics are unambiguous
-- thread ownership and memory strategy are backed by measurements
-- license/provenance policy is approved
-- P0 acceptance criteria and template extraction gates are agreed
+Research documents for Issues #1–#5 are now present. Research completion does not mean implementation readiness. Before P0:
+- pin an exact released Loom patch and launch a clean 26.2 client
+- complete the model/quad capture spike and GLB viewer comparison
+- obtain owner approval for Scene schema and coordinate convention
+- measure tick impact, heap use and cancellation behavior
+- obtain owner approval for licensing and asset policy
+- consolidate findings into Issue #6 and obtain explicit implementation authorization
