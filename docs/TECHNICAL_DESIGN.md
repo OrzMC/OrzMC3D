@@ -18,7 +18,7 @@ Detailed reports:
 
 ### Candidate toolchain
 
-Minecraft 26.2; Java 25; Fabric Loader 0.19.3; Fabric API 0.161.1+26.2; Fabric Loom 1.17 line; Gradle 9.5.1; plugin ID net.fabricmc.fabric-loom; unobfuscated names. Exact Loom patch and clean client launch remain unverified spike items. This is not authorization to create a build.
+Minecraft 26.2; Java 25; Fabric Loader 0.19.3; Fabric API 0.161.1+26.2; Fabric Loom 1.17 stable release; Gradle 9.5.1; plugin ID net.fabricmc.fabric-loom; unobfuscated names. Stable Loom 1.17 is confirmed; clean client launch remains an unverified spike item. This is not authorization to create a build.
 
 ### Capture boundary
 
