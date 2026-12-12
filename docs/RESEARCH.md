@@ -90,10 +90,17 @@ Treatment:
 - if reuse is proposed, inspect file-level history and upstream provenance and retain required notices
 - separately audit all Minecraft, resource-pack and mod assets
 
+## Issue #6 consolidation
+
+- [P0 implementation proposal](P0_IMPLEMENTATION_PROPOSAL.md) prepared for owner review.
+- Six proposed ADRs are in [adr/](adr/).
+- The proposal reconciles the five research reports into one P0 scope, candidate dependency matrix, architecture, acceptance matrix, implementation sequence and owner decision list.
+- This is a design deliverable, not runtime proof or implementation authorization.
+
 ## Research exit criteria
 
 Research documents for Issues #1–#5 are now present. Research completion does not mean implementation readiness. Before P0:
-- pin an exact released Loom patch and launch a clean 26.2 client
+- verify the selected stable Loom 1.17 artifact and launch a clean 26.2 client
 - complete the model/quad capture spike and GLB viewer comparison
 - obtain owner approval for Scene schema and coordinate convention
 - measure tick impact, heap use and cancellation behavior
