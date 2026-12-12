@@ -1,12 +1,12 @@
 # OrzMC3D Roadmap
 
-Current phase: **Research and design**. No implementation work is authorized by this roadmap alone.
+Current phase: **Research and design — P0 proposal ready for owner review**. No implementation work is authorized by this roadmap alone.
 
 ## Phase 0 — Project foundation
 - [x] Create OrzMC3D repository.
 - [x] Establish product charter and agent rules.
 - [x] Record initial TDD and template strategy.
-- [ ] Review product scope and non-goals.
+- [x] Consolidate P0 scope and non-goals into an owner-review proposal.
 - [ ] Approve Scene schema and coordinate conventions.
 - [ ] Approve platform/toolchain baseline.
 - [ ] Approve licensing and asset-provenance policy.
@@ -17,15 +17,22 @@ Current phase: **Research and design**. No implementation work is authorized by 
 - [x] Scene schema v1 and coordinate convention proposal.
 - [x] Threading, batching and memory design proposal.
 - [x] Code, dependency and Minecraft asset provenance policy.
-- [ ] Confirm exact released Loom patch and launch clean 26.2 client.
+- [ ] Verify the selected stable Loom 1.17 artifact and launch a clean 26.2 client.
 - [ ] Run real-client model/quad and GLB fidelity spike.
 - [ ] Benchmark tick impact, memory and cancellation behavior.
 - [ ] Obtain owner approval for Scene, platform and licensing decisions.
 
 See [Research Notes](RESEARCH.md) and the five reports in research/.
 
-## Phase 2 — Consolidation and P0 authorization gate
-Only begin after the owner approves:
+## Phase 2 — P0 design review and authorization gate
+
+- [x] Consolidate Issues #1–#5 findings into the P0 proposal.
+- [x] Create six proposed ADRs covering platform, Scene, capture, threading, GLB and asset policy.
+- [x] Define P0 acceptance matrix, risks, dependency candidates and implementation sequence.
+- [ ] Owner reviews and accepts/revises the ADRs and P0 proposal.
+
+
+Implementation may begin only after the owner explicitly approves:
 - frozen P0 scope
 - accepted TDD and ADRs
 - exact dependency versions
@@ -66,3 +73,6 @@ P0 target: a selected vanilla build becomes a textured GLB with diagnostics and 
 - public model marketplace
 - automatic mesh repair
 - automatic template upgrades
+
+
+Owner review package: [P0 Implementation Proposal](P0_IMPLEMENTATION_PROPOSAL.md) · [ADR directory](adr/).
