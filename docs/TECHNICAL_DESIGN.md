@@ -6,6 +6,8 @@
 - Initial integration: Fabric client mod
 - Java baseline: 25 (candidate; verify in exact 26.2 spike)
 - Scope: architecture and contracts; not an implementation specification for every game-version API detail
+- P0 gate: [Implementation Proposal](P0_IMPLEMENTATION_PROPOSAL.md)
+- ADR index: [Platform](adr/0001-platform-and-toolchain.md) · [Scene](adr/0002-scene-protocol.md) · [Capture](adr/0003-capture-path.md) · [Threading](adr/0004-threading-and-memory.md) · [GLB](adr/0005-glb-export.md) · [Asset policy](adr/0006-code-and-asset-policy.md)
 
 ## Research addendum (2026-12-13)
 
@@ -280,3 +282,8 @@ Printing requires watertightness/manifold checks, degenerate triangle detection,
 ## 11. Acceptance gate before implementation
 
 Implementation may begin only after Scene schema and coordinates are accepted; Fabric capture spike passes; thread/snapshot contract is testable; P0 scope is frozen; asset policy is approved; and owner explicitly authorizes implementation.
+
+
+## P0 implementation proposal
+
+The consolidated owner-review package is [P0_IMPLEMENTATION_PROPOSAL.md](P0_IMPLEMENTATION_PROPOSAL.md). It defines the first user outcome, scope/non-goals, candidate version pins, logical module boundaries, capture lifecycle, initial resource budgets, acceptance matrix, implementation sequence, risks and explicit owner decisions. It remains a proposal; it does not authorize implementation. The six ADRs linked above record the proposed decisions and their validation requirements.
