@@ -11,17 +11,20 @@ Current phase: **Research and design**. No implementation work is authorized by 
 - [ ] Approve platform/toolchain baseline.
 - [ ] Approve licensing and asset-provenance policy.
 
-## Phase 1 — Technical research and spikes (after design review)
-- [ ] Minecraft 26.2 + Fabric Loom compatibility matrix.
-- [ ] Baked model / quad extraction feasibility.
-- [ ] Resource pack, tint, UV and texture fidelity.
-- [ ] Block entity and special renderer adapter feasibility.
-- [ ] Thread-boundary prototype and client-thread batching.
-- [ ] SceneSnapshot memory benchmark and chunked storage decision.
-- [ ] GLB export/viewer validation.
-- [ ] Independent review of Meshify/pos2obj provenance and licensing.
+## Phase 1 — Research reports (Issues #1–#5)
+- [x] Minecraft 26.2 + Fabric toolchain research report.
+- [x] Baked-model / quad capture feasibility report and disposable spike plan.
+- [x] Scene schema v1 and coordinate convention proposal.
+- [x] Threading, batching and memory design proposal.
+- [x] Code, dependency and Minecraft asset provenance policy.
+- [ ] Confirm exact released Loom patch and launch clean 26.2 client.
+- [ ] Run real-client model/quad and GLB fidelity spike.
+- [ ] Benchmark tick impact, memory and cancellation behavior.
+- [ ] Obtain owner approval for Scene, platform and licensing decisions.
 
-## Phase 2 — P0 implementation authorization gate
+See [Research Notes](RESEARCH.md) and the five reports in research/.
+
+## Phase 2 — Consolidation and P0 authorization gate
 Only begin after the owner approves:
 - frozen P0 scope
 - accepted TDD and ADRs
@@ -54,7 +57,7 @@ P0 target: a selected vanilla build becomes a textured GLB with diagnostics and 
 - [ ] Track reusable candidates without extracting them.
 - [ ] Validate the candidate baseline in a second independent mod.
 - [ ] Extract a separate template repository only after evidence supports it.
-- [ ] Add initializer, provenance, ownership manifest, and safe upgrade design.
+- [ ] Add initializer, provenance, ownership manifest and safe upgrade design.
 
 ## Explicit non-goals until separately approved
 - Paper plugin adapter
