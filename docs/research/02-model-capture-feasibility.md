@@ -82,3 +82,21 @@ Fabric's 26.2 porting note describes optional Vulkan alongside OpenGL and warns 
 - Fabric rendering concepts: https://docs.fabricmc.net/develop/rendering/basic-concepts
 - Meshify README (26.2 support and stated features): https://github.com/BakerIsCoding/Meshify
 - Fabric API releases: https://github.com/FabricMC/fabric-api/releases
+
+
+## Source-level implementation cross-check (Meshify, reviewed 2026-12-13)
+
+The current Meshify source provides useful implementation observations beyond its README:
+
+- Its 26.1+ conditional path resolves models through the client model manager's BlockStateModelSet and collects BlockStateModelPart values using a seeded random source.
+- Its 26.1+ quad compatibility helper reads sprite and tint from BakedQuad material information, positions from quad.position(corner), and packed UV values which it converts into sprite-relative UVs.
+- The scanner reads ClientLevel block states incrementally and branches to dedicated exporters for fluids and selected block entities before falling back to ordinary model capture.
+- It checks unloaded chunks before scanning, but its current warning says unloaded blocks export as air. OrzMC3D should improve this: missing chunks must be explicit gaps or a validation failure, never indistinguishable from air.
+- The source uses compile-time version conditionals; these are implementation observations, not proof that every call is a stable public API or that the same exact call sequence is suitable for OrzMC3D.
+
+Reviewed source files:
+- https://github.com/BakerIsCoding/Meshify/blob/master/src/main/java/com/norwood/meshify/export/RegionExporter.java
+- https://github.com/BakerIsCoding/Meshify/blob/master/src/main/java/com/norwood/meshify/export/BakedQuads.java
+- https://github.com/BakerIsCoding/Meshify/blob/master/src/main/java/com/norwood/meshify/ExportJob.java
+
+This cross-check strengthens the feasibility assessment, but does not remove the requirement for an independent 26.2 spike. No Meshify code was copied.
