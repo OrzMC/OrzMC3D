@@ -16,8 +16,8 @@
 ### Issue #1 — Toolchain
 
 - Keep Minecraft 26.2 as the proposed target.
-- Candidate baseline: Java 25, Loader 0.19.3, Fabric API 0.161.1+26.2, Loom 1.17 line, Gradle 9.5.1, unobfuscated names and net.fabricmc.fabric-loom.
-- Exact Loom patch and clean 26.2 client launch still require a disposable spike.
+- Candidate baseline: Java 25, Loader 0.19.3, Fabric API 0.161.1+26.2, Loom 1.17 stable release, Gradle 9.5.1, unobfuscated names and net.fabricmc.fabric-loom.
+- Stable Loom 1.17 is confirmed; a clean 26.2 client launch still requires a disposable spike.
 - Do not create Gradle files or change the target version during research.
 
 ### Issue #2 — Capture feasibility
