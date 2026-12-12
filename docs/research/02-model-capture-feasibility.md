@@ -1,0 +1,84 @@
+# Research 02 — Fabric block-model and quad capture feasibility
+
+- Status: Feasible for a constrained P0; runtime proof still required.
+- Checked: 2026-12-13
+- Related: https://github.com/OrzMC/OrzMC3D/issues/2
+
+## Conclusion
+
+A client-side capture path based on block states and active baked block models is credible for ordinary model-rendered blocks. It is not a complete capture of everything visible in the game.
+
+Meshify's current README declares Minecraft 26.2 support and describes baked-model export for vanilla and modded blocks, with separate fluid and block-entity handling. This is an implementation precedent, not an API guarantee and not permission to copy its code.
+
+P0 should support ordinary baked block models first. Fluids, block entities, entities and custom renderers must be explicitly deferred or diagnosed as unsupported.
+
+## Proposed capture pipeline
+
+1. Validate dimension, bounds and chunk availability.
+2. On a game-owned execution context, snapshot block positions and states in bounded batches.
+3. Resolve the model corresponding to each block state.
+4. Obtain quads with correct directional and unculled semantics.
+5. Resolve sprite/texture and UV mapping against the active resource/model state.
+6. Resolve tint indices using the relevant color provider and world context.
+7. Convert quad vertices to world coordinates, subtract the capture origin and triangulate deterministically.
+8. Preserve render/material classification and source identifiers.
+9. Transfer only immutable primitive data and copied texture bytes to worker processing.
+10. Generate GLB and validate independently.
+
+Exact 26.2 class/method names and scheduling hooks must be confirmed against named game sources and resolved artifacts in a disposable spike. This report does not treat internal methods as stable API contracts.
+
+## Coverage matrix
+
+| Content | Method | P0 position | Caveat |
+|---|---|---|---|
+| Full cubes | Baked model quads | Include | Verify six faces and culling |
+| Stairs, fences, doors, rails, plants | Baked model quads | Include | Multipart geometry and state variants |
+| Weighted/random models | Game-consistent model selection | Include if correctly resolved | Must use matching state/seed semantics |
+| Glass/leaves/cutout | Quads plus material classification | Limited include | Alpha mode and transparency sorting |
+| Fluids | Dedicated fluid adapter | Defer | Not guaranteed to be ordinary block-model quads |
+| Resource packs | Active sprites/atlas | Include tested cases | Reload epoch, animation and extra channels |
+| Tintable blocks | Tint index plus color provider/context | Include tested cases | Biome and position can affect color |
+| Block entities | Explicit per-type adapters | P1 | Text, inventory, patterns, animation and renderer output |
+| Special renderers/entities | Dedicated adapter or diagnostic | Later | May require render context or extracted render state |
+| Modded blocks | Standard baked-model path where applicable | Best effort | Custom rendering needs mod-specific adapters |
+
+## Fidelity rules
+
+- Preserve directional and unculled quad distinctions; avoid accidental duplication.
+- Do not infer neighbor occlusion from geometry alone. Initial capture should preserve the game's emitted quads; optimization culling is a separate tested stage.
+- Do not bake dynamic lighting into base color by default. Document whether colors represent texture albedo or captured lit appearance.
+- Resolve atlas sprite rectangles before exporting texture UVs.
+- Capture must use one coherent model/resource reload epoch. Reload during capture should invalidate or cancel the session.
+- Preserve alpha semantics. Opaque, cutout and blend paths need different material treatment.
+- Model-space geometry does not include all shader effects, animated textures, custom renderers or GPU-only effects.
+
+## 26.2 rendering implications
+
+Fabric's 26.2 porting note describes optional Vulkan alongside OpenGL and warns against raw OpenGL use. Fabric rendering documentation describes the modern extraction/render-state direction. OrzMC3D should avoid raw OpenGL, framebuffer scraping and assumptions that render-owned state is safe on workers. P0 should extract model/resource data, not render a frame and read pixels back.
+
+## Disposable spike
+
+1. Launch a clean 26.2 Fabric client with the candidate toolchain.
+2. Capture stone, stairs, fence, door, glass, leaves, torch, slab, water, tintable foliage and one resource-pack block.
+3. Record quad count, vertex positions, UVs, tint index, sprite identity and render classification.
+4. Compare geometry and textures in-game and in an independent GLB viewer.
+5. Repeat with a non-default resource pack and both graphics backends where supported.
+6. Test resource-pack reload during capture.
+7. Record explicit limitations for a chest/sign, a fluid and one custom-rendered modded block.
+8. Repeat capture and compare canonicalized output for determinism.
+
+## P0 acceptance
+
+- All designated ordinary-model fixtures produce correct geometry.
+- UV orientation and sprite crop are correct in a second GLB viewer.
+- Tint works for tested fixtures and contextual limitations are documented.
+- No raw OpenGL or framebuffer scraping.
+- Workers never access live world/model/render objects.
+- Unsupported content produces actionable diagnostics, not silent omission.
+
+## Sources
+
+- Fabric 26.2 porting note: https://fabricmc.net/2026/06/15/262.html
+- Fabric rendering concepts: https://docs.fabricmc.net/develop/rendering/basic-concepts
+- Meshify README (26.2 support and stated features): https://github.com/BakerIsCoding/Meshify
+- Fabric API releases: https://github.com/FabricMC/fabric-api/releases
