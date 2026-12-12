@@ -1,11 +1,50 @@
 # OrzMC3D Technical Design Document
 
 - Status: **Proposed — owner review required**
-- Version: 0.1
+- Version: 0.2 research addendum
 - Product target: Minecraft Java Edition 26.2
 - Initial integration: Fabric client mod
-- Java baseline: 25 (revalidate against the chosen Minecraft/Fabric toolchain)
+- Java baseline: 25 (candidate; verify in exact 26.2 spike)
 - Scope: architecture and contracts; not an implementation specification for every game-version API detail
+
+## Research addendum (2026-12-13)
+
+Detailed reports:
+- [26.2 Fabric toolchain](research/01-fabric-262-toolchain.md)
+- [Model capture feasibility](research/02-model-capture-feasibility.md)
+- [Scene schema v1 proposal](research/03-scene-schema-v1.md)
+- [Threading and memory design](research/04-threading-memory-design.md)
+- [Licensing and asset provenance](research/05-licensing-provenance-policy.md)
+
+### Candidate toolchain
+
+Minecraft 26.2; Java 25; Fabric Loader 0.19.3; Fabric API 0.161.1+26.2; Fabric Loom 1.17 line; Gradle 9.5.1; plugin ID net.fabricmc.fabric-loom; unobfuscated names. Exact Loom patch and clean client launch remain unverified spike items. This is not authorization to create a build.
+
+### Capture boundary
+
+P0 is limited to ordinary baked block models and resource data that can be copied safely from the target client. Fluids, block entities, entities and special renderers require dedicated adapters or explicit unsupported diagnostics. No raw OpenGL or framebuffer scraping. Exact 26.2 method names, model lookup and thread requirements must be proven in a disposable client spike.
+
+### Proposed Scene coordinate contract
+
+- Right-handed; +X east, +Y up, +Z south/forward.
+- Internal unit is one Minecraft block; GLB export maps one block to one meter.
+- Origin is the minimum corner of the captured region.
+- Vectors are column vectors; serialized 4×4 matrices are column-major.
+- Triangle winding is counter-clockwise from the visible side; normals use the same basis.
+- Schema v1 logical entities: metadata, coordinateSystem, bounds, nodes, meshes, materials, textures and diagnostics.
+- Scene IDs are document-scoped; resource deduplication may use canonical content hashes.
+- Texture provenance and redistribution status are recorded per texture.
+- This contract is proposed and requires owner approval before it is frozen.
+
+### Threading and memory proposal
+
+Live Minecraft state remains on the game/render-owned context proven by the target API. Workers receive immutable Minecraft-independent buffers only. Initial profiling knobs: 1–2 ms capture target per tick, 3 ms ceiling, 256–1,024 positions per batch, 64³ selected-volume ceiling, 256 MiB raw Scene buffers and 512 MiB total working set. These are hypotheses to measure, not fixed guarantees.
+
+### Asset policy proposal
+
+Original source code, third-party dependencies and captured game assets are separate rights domains. Meshify is a reference only; no code reuse without file-level provenance review. Public upload must fail closed for unknown/prohibited asset redistribution status. Product and future template licenses remain owner decisions.
+
+---
 
 ## 1. Product scope and sequence
 
@@ -82,82 +121,76 @@ SceneDocument
   meshes[]
   materials[]
   textures[]
-  diagnostics
+  diagnostics[]
 ```
 
 ### 3.2 Metadata
 
-`SceneMetadata`:
+Required:
 - sceneId
 - name
-- author / attribution (optional and user-controlled)
-- sourceType (minecraft-world, imported-scene, other)
-- minecraftVersion
-- modLoader and relevant mod identifiers (optional)
-- dimension identifier
-- capture timestamp
-- user-defined attributes
+- createdAt
+- sourceType
+- sourceVersion
+- dimensionId
+- captureOrigin
 
 Do not store player UUIDs, account identifiers, or world paths by default. Any potentially identifying metadata must be opt-in.
 
 ### 3.3 Coordinate system
 
-The protocol must explicitly define:
-- handedness
-- up axis
-- forward axis
-- linear unit (Minecraft block units internally)
-- origin convention
-- transform composition order
-- winding order and normal convention
-
-The first implementation should preserve a lossless Minecraft-space representation and define deterministic conversion to glTF coordinates at export time. Do not let exporter-specific axis conventions leak into capture code.
+Proposed v1:
+- right-handed
+- +X east, +Y up, +Z south/forward
+- internal unit: Minecraft block; GLB unit: meter; 1 block = 1 meter
+- origin: minimum corner of captured block region
+- vectors: column vectors
+- matrix serialization: column-major
+- triangle front face: counter-clockwise when viewed from visible side
+- exporter conversion must be deterministic; the selected basis aligns with glTF and requires no axis reflection
 
 ### 3.4 Nodes and meshes
 
-`SceneNode`:
-- stable node identifier
+SceneNode:
+- stable document-local identifier
 - optional parent identifier
 - name
 - local transform
 - optional mesh reference
-- optional material/semantic attributes
 
-`MeshData`:
+MeshData:
 - positions
-- normals (optional when derivable)
+- optional normals
 - UV coordinates
-- vertex colors (optional)
+- optional vertex colors
 - indices
-- primitive groups / material assignments
+- primitive groups/material assignments
 
-Triangles are the canonical interchange primitive for the first version. Preserve enough source metadata to diagnose or reprocess geometry without requiring a live world.
+Triangles are canonical interchange primitives. Split primitives by material. Do not use array position as persistent identity.
 
 ### 3.5 Materials and textures
 
-`MaterialData` should represent the subset needed by the first exporter:
+MaterialData minimum:
 - base color factor and optional texture reference
 - alpha mode and cutoff
 - double-sided flag
-- metallic/roughness values where meaningful
 - emissive data where supported
 
-`TextureData`:
+TextureData:
 - stable identifier
-- MIME type
-- dimensions
+- MIME type and dimensions
 - encoded bytes or package-relative blob reference
-- provenance and license/redistribution status
+- source identifier and content hash where available
+- provenance and redistribution status
 
 A texture's presence in a Scene does not grant permission to publish or redistribute it.
 
 ### 3.6 Diagnostics
 
-Capture diagnostics should include:
+Capture diagnostics include:
 - selected bounds and requested volume
 - loaded/missing chunk counts
-- visited block count
-- captured/skipped/unsupported block counts
+- visited/captured/skipped/unsupported block counts
 - adapter failures
 - texture/material fallback counts
 - elapsed time and peak memory estimates
@@ -165,13 +198,7 @@ Capture diagnostics should include:
 
 ### 3.7 Serialization and package format
 
-Use a versioned logical schema. Do not prematurely commit to a custom ZIP container until a concrete need is demonstrated.
-
-For the first vertical slice:
-- GLB is the primary interchange/export artifact.
-- A small JSON schema or equivalent test fixture defines Scene semantics.
-- If editable project persistence is later required, evaluate a ZIP package containing a manifest, scene document, binary geometry, and textures.
-- Define migration rules before shipping a persistent project format.
+Do not prematurely commit to a custom ZIP container. GLB is the primary P0 artifact. Persistent project packaging is deferred until a concrete need is demonstrated.
 
 ## 4. Capture API
 
@@ -201,104 +228,55 @@ Requirements:
 - Capture output contains plain immutable data only.
 - The contract must clarify whether each batch is synchronous on the client thread or scheduled through a client-thread executor; never hide thread switching inside an adapter.
 
-Initial adapters:
-- BlockModelCapture: baked block model quads and model transforms.
-- BlockEntityCaptureAdapter: opt-in special handling for supported block entities.
-- EntityCapture: deferred until the block-build path is stable.
-- SpecialRendererCapture: separate capability, enabled only after API and thread requirements are proven.
-
 ## 5. Thread and resource boundaries
 
 | Execution context | Allowed responsibilities | Forbidden |
 |---|---|---|
-| Client/game thread | Read world, block states, chunk availability, block entities; schedule bounded capture batches | Long mesh optimization, compression, export, network upload |
-| Render thread / render context | Only operations proven by the target rendering API to require it | General world traversal or arbitrary worker tasks |
+| Client/game thread | Read world, block states, chunk availability, block entities; copy primitive values | Long mesh optimization, compression, export, network upload |
+| Render thread / render context | Only operations proven by target rendering API to require it | General world traversal or arbitrary worker tasks |
 | Worker pool | Pure geometry processing, deduplication, texture packing, serialization, export, validation | Live World, BlockEntity, renderer, GPU object access |
 | Network executor | Authentication, upload/download, response parsing | Live world access and rendering |
 | UI thread | User interaction, progress display, result presentation | Blocking capture/export/network operations |
 
-A `SceneSnapshot` is the boundary between Minecraft-owned state and pure processing. It must be deeply immutable or transfer ownership of buffers explicitly. No mutable arrays or buffers may be concurrently shared without a documented ownership model.
+A SceneSnapshot is the boundary between Minecraft-owned state and pure processing. It must be deeply immutable or transfer ownership of buffers explicitly. No mutable arrays or buffers may be concurrently shared without a documented ownership model.
 
-Capture tasks must support:
-- cancellation and cleanup
-- bounded batch size and time budget
-- explicit maximum volume / memory budget
-- chunk availability checks
-- progress and diagnostics
-- deterministic failure reporting
-- resource release on success, failure, and cancellation
-
-Proposed lifecycle:
-`CREATED → VALIDATING → CAPTURING → SNAPSHOTTED → PROCESSING → EXPORTING → VALIDATING_OUTPUT → COMPLETED`
-with terminal `FAILED` and `CANCELLED` states.
+Capture tasks must support cancellation, bounded batches/time, explicit volume and memory budgets, chunk availability checks, progress/diagnostics, deterministic failure reporting and resource release on all terminal paths.
 
 ## 6. Export contract
 
-`ModelExporter` consumes a Scene snapshot and export options; it must not access Minecraft APIs.
+ModelExporter consumes a Scene snapshot and export options; it must not access Minecraft APIs.
 
-GLB is first because it can package geometry, materials, and textures in one artifact and supports browser preview. OBJ/MTL is a secondary interoperability option. STL is geometry-only and belongs to the print pipeline. 3MF is deferred until the print workflow and material semantics are defined.
+GLB is first because it can package geometry, materials and textures in one artifact and supports browser preview. OBJ/MTL is secondary. STL is geometry-only and belongs to the print pipeline. 3MF is deferred.
 
-Every exporter must provide:
-- format capability declaration
-- deterministic error reporting
-- cancellation where practical
-- output validation
-- texture/material fallback reporting
-- bounded memory behavior
+Every exporter must provide capability declaration, deterministic errors, cancellation where practical, output validation, fallback reporting and bounded memory behavior.
 
 ## 7. Preview and publishing
 
-Preview should consume the same Scene/export representation used by external viewers; avoid a separate geometry implementation that can drift from exported output.
-
-Cloud publishing is out of P0. When designed:
-- use private-by-default uploads
-- validate file type, size, schema version, and resource limits server-side
-- separate authentication, ownership, visibility, and share links
-- provide user deletion and abuse/takedown procedures
-- do not publish textures or assets unless the user has the necessary rights
-- do not trust client-supplied metadata or claims
+Preview should consume the same Scene/export representation used by external viewers. Cloud publishing is out of P0. When designed, use private-by-default uploads, server-side validation, separate ownership/visibility/share links, deletion and takedown procedures, and asset-rights checks.
 
 ## 8. Print pipeline
 
-Printing is not simply another GLB export. It requires:
-- watertightness and manifold checks
-- degenerate triangle detection
-- self-intersection and thin-wall diagnostics
-- scale and unit conversion
-- disconnected component analysis
-- repair preview and explicit user confirmation
-
-STL can be the first print output. 3MF requires a separate decision on materials, units, and printer/slicer interoperability.
+Printing requires watertightness/manifold checks, degenerate triangle detection, self-intersection/thin-wall diagnostics, scale/unit conversion, disconnected component analysis, and repair preview with user confirmation.
 
 ## 9. Quality strategy
 
 - Scene schema unit tests and compatibility fixtures.
-- Geometry property tests for transforms, winding, normals, bounds, and degenerate inputs.
-- Capture tests in a real Minecraft client for ordinary blocks, non-cube blocks, transparent blocks, resource packs, block entities, fluids, and unsupported content.
+- Geometry property tests for transforms, winding, normals, bounds and degenerate inputs.
+- Real-client capture tests for ordinary blocks, non-cube blocks, transparent blocks, resource packs, block entities, fluids and unsupported content.
 - Thread-boundary tests proving worker code cannot depend on Minecraft runtime classes.
-- GLB validation with an independent validator and a second viewer.
-- Golden fixtures for deterministic output.
-- Large-region performance and memory benchmarks.
-- Cancellation and failure-path tests.
-
-Compilation or mock tests alone do not constitute game-runtime acceptance.
+- GLB validation with independent validator and second viewer.
+- Golden fixtures, large-region benchmarks, cancellation and failure-path tests.
 
 ## 10. Open technical spikes
 
-1. Inspect the exact Minecraft 26.2 client rendering/model APIs and supported Fabric hooks.
-2. Prove a correct BakedModel/Quad capture path, including model transforms, tint, UVs, face culling, and resource packs.
-3. Determine which block entities require special renderer adapters and whether any capture operation requires render context.
-4. Measure memory for dense selections and choose a chunked SceneSnapshot representation if needed.
-5. Validate coordinate conversion and texture/material fidelity through GLB in independent viewers.
-6. Define support boundaries for modded blocks and missing mod dependencies.
-7. Decide how to represent and disclose asset provenance and redistribution restrictions.
+1. Exact 26.2 client toolchain and clean launch.
+2. Correct baked-model/quad capture, including transforms, tint, UVs, culling and resource packs.
+3. Block entities/special renderers and render-context requirements.
+4. Memory profiling and chunked snapshot decision.
+5. Coordinate conversion and GLB fidelity in independent viewers.
+6. Modded-block capability and fallback policy.
+7. Asset provenance and redistribution policy.
 
 ## 11. Acceptance gate before implementation
 
-Implementation may begin only after:
-- Scene schema and coordinate convention are accepted.
-- Fabric API spike confirms a viable capture path.
-- Thread ownership and snapshot contract are testable.
-- P0 scope and non-goals are frozen.
-- License and asset-provenance policy is approved.
-- Module boundaries and template-candidate boundaries are reviewed.
+Implementation may begin only after Scene schema and coordinates are accepted; Fabric capture spike passes; thread/snapshot contract is testable; P0 scope is frozen; asset policy is approved; and owner explicitly authorizes implementation.
