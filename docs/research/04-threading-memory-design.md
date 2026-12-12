@@ -106,3 +106,18 @@ Record median/p95 batch time, tick impact, allocations, peak heap, output bytes,
 - Fabric rendering concepts: https://docs.fabricmc.net/develop/rendering/basic-concepts
 - Fabric 26.2 porting note: https://fabricmc.net/2026/06/15/262.html
 - Numeric budgets and batch timings are engineering hypotheses to validate, not official Minecraft/Fabric guarantees.
+
+
+## Reference implementation cross-check
+
+Meshify's current ExportJob source scans from a client-tick callback and moves file generation to a background thread after scanning. Its current scan budget is 25 ms per tick and it checks the deadline every 256 blocks. Its RegionExporter also performs entity capture in one completion step and reports unloaded chunks as air.
+
+These are observations of one working implementation, not recommended defaults for OrzMC3D:
+- A 25 ms scan budget can consume a substantial part of a 50 ms tick and is too aggressive as OrzMC3D's initial responsiveness target.
+- The entity completion step demonstrates why special capture must be independently budgeted; it must not become an unbounded tail operation.
+- Passing a Minecraft client object into a background finishing stage is a warning sign. OrzMC3D should instead transfer copied texture bytes and pure data so workers do not need to query live client/resource state.
+- Treating unloaded chunks as air is explicitly rejected by the OrzMC3D design.
+
+Reviewed source:
+- https://github.com/BakerIsCoding/Meshify/blob/master/src/main/java/com/norwood/meshify/ExportJob.java
+- https://github.com/BakerIsCoding/Meshify/blob/master/src/main/java/com/norwood/meshify/export/RegionExporter.java
