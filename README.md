@@ -28,6 +28,8 @@ OrzMC3D is a Minecraft Java Edition project for capturing in-game builds as port
 - [Technical Design Document](docs/TECHNICAL_DESIGN.md)
 - [Template Strategy](docs/TEMPLATE_STRATEGY.md)
 - [Research Notes](docs/RESEARCH.md)
+- [P0 Implementation Proposal](docs/P0_IMPLEMENTATION_PROPOSAL.md)
+- [Architecture Decision Records](docs/adr/)
 - [Roadmap and Decision Gates](docs/ROADMAP.md)
 - [AI Agent Workflow](docs/AGENT_WORKFLOW.md)
 - [Agent instructions](AGENTS.md)
