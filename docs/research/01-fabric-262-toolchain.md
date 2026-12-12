@@ -24,12 +24,12 @@
 - Java toolchain and Gradle JVM 25
 - Loader 0.19.3
 - Fabric API 0.161.1+26.2
-- Loom latest stable patch in the 1.17 line; record exact resolved patch before P0
+- Loom 1.17 (stable release tag)
 - Gradle wrapper 9.5.1
 - Plugin ID net.fabricmc.fabric-loom
 - No legacy remapping plugin
 
-This is a candidate matrix, not permission to add build files. Exact Loom patch and clean-client launch remain spike acceptance items.
+This is a candidate matrix, not permission to add build files. The stable Loom 1.17 release tag is confirmed; clean-client launch remains a spike acceptance item.
 
 ## 26.2 implications
 
@@ -52,5 +52,5 @@ This is a candidate matrix, not permission to add build files. Exact Loom patch 
 
 - High: 26.2, Loader 0.19.3 at launch, Loom 1.17 line, Gradle 9.5.1, Fabric API 0.161.1+26.2, non-remapped Loom plugin ID.
 - Medium-high: Java 25 for 26.2, inferred from the 26.1+ requirement and current 26.x practice; verify with the actual 26.2 wrapper and client launch.
-- Open: exact released Loom 1.17 patch, exact minimum versions if newer compatible patches are selected, clean 26.2 launch.
+- Open: clean 26.2 launch and exact minimum versions if newer compatible patches are selected.
 - Owner decision: retain 26.2 unless product priorities independently justify a target change. No change is recommended by this research.
