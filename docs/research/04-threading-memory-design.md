@@ -16,7 +16,7 @@ The cross-thread boundary is an immutable, Minecraft-independent snapshot.
 | I/O executor | File I/O, upload/download, bounded decompression | Live Minecraft state |
 | UI/client presentation | Progress, cancellation and diagnostics | Blocking waits |
 
-Do not assume every model lookup is safe on the client thread just because it is not a GPU call. The 26.2 spike must establish actual API ownership requirements. If an operation requires render preparation context, copy its result there and transfer plain values.
+Do not assume every model lookup is safe on the client thread just because it is not a GPU call. The 26.3 spike must establish actual API ownership requirements. If an operation requires render preparation context, copy its result there and transfer plain values.
 
 ## 2. State machine
 
