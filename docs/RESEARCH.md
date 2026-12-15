@@ -1,11 +1,13 @@
 # Research Notes
 
 - Status: research reports completed for Issues #1–#5; owner review and runtime spikes remain.
-- Last reviewed: 2026-12-13
+- Last reviewed: 2026-12-15
+- Product target decision: Minecraft Java Edition 26.3 supersedes the original 26.2 proposal. The 26.2 report remains historical; see [Research 06 — 26.3 toolchain reassessment](research/06-minecraft-263-toolchain.md).
 
 ## Research reports
 
-1. [Minecraft 26.2 Fabric toolchain](research/01-fabric-262-toolchain.md)
+1. [Historical Minecraft 26.2 Fabric toolchain](research/01-fabric-262-toolchain.md)
+6. [Minecraft 26.3 Fabric toolchain reassessment](research/06-minecraft-263-toolchain.md)
 2. [Block-model and quad capture feasibility](research/02-model-capture-feasibility.md)
 3. [Scene schema v1 and coordinate conventions](research/03-scene-schema-v1.md)
 4. [Capture threading and memory design](research/04-threading-memory-design.md)
@@ -15,10 +17,10 @@
 
 ### Issue #1 — Toolchain
 
-- Keep Minecraft 26.2 as the proposed target.
-- Candidate baseline: Java 25, Loader 0.19.3, Fabric API 0.161.1+26.2, Loom 1.17 stable release, Gradle 9.5.1, unobfuscated names and net.fabricmc.fabric-loom.
-- Stable Loom 1.17 is confirmed; a clean 26.2 client launch still requires a disposable spike.
-- Do not create Gradle files or change the target version during research.
+- The original 26.2 matrix is historical and is superseded by the owner's 26.3 target decision.
+- Use the dedicated 26.3 reassessment for current candidates and migration risks.
+- A clean 26.3 client launch and exact component compatibility remain unverified.
+- Do not create production Gradle files during research.
 
 ### Issue #2 — Capture feasibility
 
@@ -100,7 +102,7 @@ Treatment:
 ## Research exit criteria
 
 Research documents for Issues #1–#5 are now present. Research completion does not mean implementation readiness. Before P0:
-- verify the selected stable Loom 1.17 artifact and launch a clean 26.2 client
+- resolve the 26.3 stable toolchain combination and launch a clean 26.3 client
 - complete the model/quad capture spike and GLB viewer comparison
 - obtain owner approval for Scene schema and coordinate convention
 - measure tick impact, heap use and cancellation behavior
