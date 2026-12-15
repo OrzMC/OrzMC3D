@@ -10,5 +10,6 @@ public final class Gate1Client implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         LOGGER.info("[OrzMC3D-Gate1] Fabric 26.3 client entrypoint loaded");
+        ModelCaptureProbe.run(net.minecraft.client.Minecraft.getInstance());
     }
 }
