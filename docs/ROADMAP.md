@@ -76,4 +76,4 @@ P0 target: a selected 26.3 vanilla build becomes a textured GLB with diagnostics
 - automatic template upgrades
 
 
-Owner review package: [P0 Implementation Proposal](P0_IMPLEMENTATION_PROPOSAL.md) · [ADR directory](adr/).
+Owner review package: [P0 Implementation Proposal](P0_IMPLEMENTATION_PROPOSAL.md) · [P0 Design Audit](P0_DESIGN_AUDIT.md) · [ADR directory](adr/).
