@@ -42,11 +42,6 @@ final class ModelCaptureProbe {
     private ModelCaptureProbe() {}
 
     static void run(Minecraft client) {
-        if (!client.isSameThread()) {
-            client.execute(() -> run(client));
-            return;
-        }
-
         LOGGER.info("[OrzMC3D-Gate1-Capture] BEGIN model/quad probe on client thread={}",
             Thread.currentThread().getName());
 
@@ -54,24 +49,27 @@ final class ModelCaptureProbe {
         List<QuadData> second = capture(client);
         long firstHash = checksum(first);
         long secondHash = checksum(second);
+        boolean deterministic = firstHash == secondHash;
 
         LOGGER.info("[OrzMC3D-Gate1-Capture] deterministic={} firstHash={} secondHash={} copiedQuads={}",
-            firstHash == secondHash, Long.toUnsignedString(firstHash, 16),
+            deterministic, Long.toUnsignedString(firstHash, 16),
             Long.toUnsignedString(secondHash, 16), first.size());
 
         List<QuadData> immutableSnapshot = List.copyOf(first);
-        CompletableFuture.supplyAsync(() -> checksum(immutableSnapshot))
-            .thenAccept(workerHash -> LOGGER.info(
-                "[OrzMC3D-Gate1-Capture] worker handoff verified={} workerThread={} snapshotHash={}",
-                workerHash == firstHash, Thread.currentThread().getName(),
-                Long.toUnsignedString(workerHash, 16)
-            ))
-            .exceptionally(error -> {
-                LOGGER.error("[OrzMC3D-Gate1-Capture] worker handoff failed", error);
-                return null;
-            });
+        long workerHash = CompletableFuture.supplyAsync(() -> {
+            long hash = checksum(immutableSnapshot);
+            LOGGER.info("[OrzMC3D-Gate1-Capture] worker computed snapshotHash={} workerThread={}",
+                Long.toUnsignedString(hash, 16), Thread.currentThread().getName());
+            return hash;
+        }).join();
+        boolean workerVerified = workerHash == firstHash;
 
+        LOGGER.info("[OrzMC3D-Gate1-Capture] worker handoff verified={}", workerVerified);
         LOGGER.info("[OrzMC3D-Gate1-Capture] END model/quad probe");
+
+        if (!deterministic || !workerVerified) {
+            throw new IllegalStateException("Model capture probe invariant failed");
+        }
     }
 
     private static List<QuadData> capture(Minecraft client) {
