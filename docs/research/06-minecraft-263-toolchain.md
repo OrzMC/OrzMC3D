@@ -76,3 +76,25 @@ Do not treat this as a frozen dependency lock. Gate 1 must resolve the exact art
 - Fabric documentation — Porting to 26.3: https://docs.fabricmc.net/develop/porting/index
 - Fabric Loom plugin IDs: https://docs.fabricmc.net/develop/loom/
 - Fabric API 26.3 releases: https://modrinth.com/mod/fabric-api/versions?c=release&g=26.3
+
+
+## Gate 1 preparation update — 2026-12-15
+
+The official [FabricMC/fabric-example-mod 26.3 branch](https://github.com/FabricMC/fabric-example-mod/tree/26.3) was inspected directly. Its current checked-in configuration uses:
+- Minecraft 26.3
+- Java 25
+- Fabric Loader 0.20.1
+- Fabric API 0.169.0+26.3
+- Fabric Loom 1.19-SNAPSHOT
+- Gradle wrapper 9.8.2
+
+This is the strongest current starting point because the versions are used together by the official 26.3 example project. It replaces the earlier release-time candidate list as the prepared spike baseline, but still does not constitute independent validation for OrzMC3D. Loom is a snapshot and should remain explicitly identified as such.
+
+An isolated project has been prepared on [`spike/mc-26.3-gate1`](https://github.com/OrzMC/OrzMC3D/tree/spike/mc-26.3-gate1). It contains only a client entrypoint and build metadata under `spikes/mc-26.3-gate1/`; no capture logic, production files, or CI workflows were added.
+
+The available execution environment was checked on 2026-12-15:
+- OpenJDK 21.0.12 is installed; Java 25 is required.
+- Gradle is not installed (the spike includes its Gradle 9.8.2 wrapper).
+- Outbound DNS/network is unavailable, so the wrapper cannot download Gradle or resolve Fabric/Minecraft artifacts.
+
+Consequently, clean build and client launch remain **not run / blocked by execution environment**. This is not a compatibility failure and must not be reported as a pass. The next Gate 1 action is to run the wrapper from a network-enabled JDK 25 environment and attach sanitized logs. Issues #1 and #2 remain open.
