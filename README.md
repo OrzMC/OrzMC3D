@@ -36,7 +36,7 @@ OrzMC3D is a Minecraft Java Edition project for capturing in-game builds as port
 
 ## Current baseline
 
-The initial design targets Minecraft Java Edition 26.2 and a Fabric client mod. Java 25 is the intended toolchain baseline. Exact Minecraft, Loader, Fabric API, Loom, mappings, and Gradle versions must be revalidated against the target release before implementation; do not silently upgrade the product target just because a newer release exists.
+The product target is now Minecraft Java Edition 26.3 with a Fabric client mod. Java 25 remains the intended toolchain baseline. Exact Loader, Fabric API, Loom, mappings, and Gradle versions are candidate pins and must pass a clean 26.3 build/client-launch spike before implementation. See [26.3 toolchain reassessment](docs/research/06-minecraft-263-toolchain.md).
 
 ## Non-goals for the design phase
 
