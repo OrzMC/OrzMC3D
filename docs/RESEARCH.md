@@ -1,6 +1,6 @@
 # Research Notes
 
-- Status: research reports completed for Issues #1–#5; owner review and runtime spikes remain.
+- Status: research/design documents exist for Issues #1–#5; runtime proof and owner decisions remain outstanding.
 - Last reviewed: 2026-12-15
 - Product target decision: Minecraft Java Edition 26.3 supersedes the original 26.2 proposal. The 26.2 report remains historical; see [Research 06 — 26.3 toolchain reassessment](research/06-minecraft-263-toolchain.md).
 
@@ -12,6 +12,14 @@
 3. [Scene schema v1 and coordinate conventions](research/03-scene-schema-v1.md)
 4. [Capture threading and memory design](research/04-threading-memory-design.md)
 5. [Code, dependency and asset provenance policy](research/05-licensing-provenance-policy.md)
+
+## P0 design package
+
+- [P0 implementation proposal](P0_IMPLEMENTATION_PROPOSAL.md)
+- [P0 design specification](P0_DESIGN_SPEC.md)
+- [P0 feasibility and completeness audit](P0_DESIGN_AUDIT.md)
+
+The design specification turns the audit's eight gaps into explicit contracts and fixtures. It does not replace the required 26.3 runtime spikes or owner approval.
 
 ## Consolidated findings
 
@@ -96,7 +104,7 @@ Treatment:
 
 - [P0 implementation proposal](P0_IMPLEMENTATION_PROPOSAL.md) prepared for owner review.
 - Six proposed ADRs are in [adr/](adr/).
-- The proposal reconciles the five research reports into one P0 scope, candidate dependency matrix, architecture, acceptance matrix, implementation sequence and owner decision list.
+- The proposal and design specification reconcile the research into one P0 scope, detailed behavior contracts, candidate dependency matrix, architecture, fixture matrix, acceptance criteria, implementation sequence and owner decision list.
 - This is a design deliverable, not runtime proof or implementation authorization.
 
 ## Research exit criteria
