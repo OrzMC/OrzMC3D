@@ -1,6 +1,6 @@
 # Research 06 — Minecraft 26.3 toolchain reassessment
 
-- Status: Current target reassessment; compatibility spike not yet run.
+- Status: Gate 1 toolchain/build/client-entrypoint validation passed on 2026-12-15; model/quad/texture runtime probe is now running in the disposable spike.
 - Checked: 2026-12-15
 - Owner decision: use Minecraft Java Edition 26.3 as the OrzMC3D product target, superseding the original 26.2 proposal.
 - Related: Issues #1, #2 and #6; ADR-0001; P0 Implementation Proposal.
@@ -98,3 +98,26 @@ The available execution environment was checked on 2026-12-15:
 - Outbound DNS/network is unavailable, so the wrapper cannot download Gradle or resolve Fabric/Minecraft artifacts.
 
 Consequently, clean build and client launch remain **not run / blocked by execution environment**. This is not a compatibility failure and must not be reported as a pass. The next Gate 1 action is to run the wrapper from a network-enabled JDK 25 environment and attach sanitized logs. Issues #1 and #2 remain open.
+
+
+## Gate 1 runtime evidence (2026-12-15)
+
+Disposable spike branch: https://github.com/OrzMC/OrzMC3D/tree/spike/mc-26.3-gate1
+
+Successful GitHub Actions run:
+- Run: https://github.com/OrzMC/OrzMC3D/actions/runs/49576169763
+- Commit: `8a39305693dedb2d1ac3155fef337b9694cf3727`
+- JDK: Eclipse Temurin 25.0.5
+- Gradle Wrapper: 9.8.2
+- Fabric Loom resolved: 1.19.7
+- Minecraft: 26.3
+- Fabric Loader: 0.20.1
+- Fabric API: 0.169.0+26.3
+- `clean build`: `BUILD SUCCESSFUL`
+- Client launch: Fabric Loader reported Minecraft 26.3; the Fabric API loaded; the test mod's client entrypoint marker was emitted on the Render thread.
+- The client was stopped by the workflow's 180-second timeout after the marker was observed; this is expected for the headless smoke test, not a clean game shutdown.
+- Sanitized build/client logs: https://github.com/OrzMC/OrzMC3D/actions/runs/49576169763/artifacts/16898027109 (retention expires 2026-12-29).
+
+Conclusion: the selected dependency/toolchain combination is verified as a combined build-and-client-entrypoint matrix in GitHub Actions. This does not validate baked-model capture, texture extraction, tint, reload behavior, or thread safety.
+
+The first attempt failed only because the spike enabled Gradle configuration cache while its Groovy `processResources` closure referenced `project` at task execution time. Configuration cache was disabled in the spike only; the follow-up run passed.
