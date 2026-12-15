@@ -2,9 +2,9 @@
 
 - Status: **Proposed — owner review required**
 - Version: 0.2 research addendum
-- Product target: Minecraft Java Edition 26.2
+- Product target: Minecraft Java Edition 26.3
 - Initial integration: Fabric client mod
-- Java baseline: 25 (candidate; verify in exact 26.2 spike)
+- Java baseline: 25 (candidate; verify in exact 26.3 spike)
 - Scope: architecture and contracts; not an implementation specification for every game-version API detail
 - P0 gate: [Implementation Proposal](P0_IMPLEMENTATION_PROPOSAL.md)
 - ADR index: [Platform](adr/0001-platform-and-toolchain.md) · [Scene](adr/0002-scene-protocol.md) · [Capture](adr/0003-capture-path.md) · [Threading](adr/0004-threading-and-memory.md) · [GLB](adr/0005-glb-export.md) · [Asset policy](adr/0006-code-and-asset-policy.md)
@@ -12,7 +12,8 @@
 ## Research addendum (2026-12-13)
 
 Detailed reports:
-- [26.2 Fabric toolchain](research/01-fabric-262-toolchain.md)
+- [Historical 26.2 Fabric toolchain](research/01-fabric-262-toolchain.md)
+- [26.3 Fabric toolchain reassessment](research/06-minecraft-263-toolchain.md)
 - [Model capture feasibility](research/02-model-capture-feasibility.md)
 - [Scene schema v1 proposal](research/03-scene-schema-v1.md)
 - [Threading and memory design](research/04-threading-memory-design.md)
@@ -20,11 +21,11 @@ Detailed reports:
 
 ### Candidate toolchain
 
-Minecraft 26.2; Java 25; Fabric Loader 0.19.3; Fabric API 0.161.1+26.2; Fabric Loom 1.17 stable release; Gradle 9.5.1; plugin ID net.fabricmc.fabric-loom; unobfuscated names. Stable Loom 1.17 is confirmed; clean client launch remains an unverified spike item. This is not authorization to create a build.
+Target Minecraft 26.3; Java 25; conservative official-at-release candidate: Fabric Loader 0.19.5, Fabric Loom 1.17, Gradle 9.6.0; current Fabric Develop page also lists newer candidate components (Loader 0.20.1, Loom 1.19-SNAPSHOT, Fabric API 0.166.0+26.3). Use net.fabricmc.fabric-loom and unobfuscated names. Exact API/Loom/Gradle compatibility must be resolved and clean-launched in the disposable 26.3 spike; see research/06. This is not authorization to create a production build.
 
 ### Capture boundary
 
-P0 is limited to ordinary baked block models and resource data that can be copied safely from the target client. Fluids, block entities, entities and special renderers require dedicated adapters or explicit unsupported diagnostics. No raw OpenGL or framebuffer scraping. Exact 26.2 method names, model lookup and thread requirements must be proven in a disposable client spike.
+P0 is limited to ordinary baked block models and resource data that can be copied safely from the target client. Fluids, block entities, entities and special renderers require dedicated adapters or explicit unsupported diagnostics. No raw OpenGL or framebuffer scraping. Exact 26.3 method names, model lookup, rendering changes and thread requirements must be proven in a disposable client spike.
 
 ### Proposed Scene coordinate contract
 
@@ -271,7 +272,7 @@ Printing requires watertightness/manifold checks, degenerate triangle detection,
 
 ## 10. Open technical spikes
 
-1. Exact 26.2 client toolchain and clean launch.
+1. Exact 26.3 client toolchain and clean launch.
 2. Correct baked-model/quad capture, including transforms, tint, UVs, culling and resource packs.
 3. Block entities/special renderers and render-context requirements.
 4. Memory profiling and chunked snapshot decision.
