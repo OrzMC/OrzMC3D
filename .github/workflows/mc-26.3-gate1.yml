@@ -36,39 +36,49 @@ jobs:
           java-version: "25"
           cache: gradle
 
-      - name: Set up headless display
+      - name: Set up headless display and software OpenGL
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb libgl1-mesa-dri libglx-mesa0 libxrandr2 libxinerama1 libxcursor1 libxi6
+          sudo apt-get install -y xvfb mesa-utils libgl1-mesa-dri libglx-mesa0 libxrandr2 libxinerama1 libxcursor1 libxi6
 
-      - name: Verify Java and Gradle wrapper
+      - name: Verify Java, Gradle wrapper, and GLX
         run: |
           java -version
           chmod +x ./gradlew
           ./gradlew --version
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -s "-screen 0 1280x720x24 +extension GLX +render -noreset" glxinfo -B
 
       - name: Clean build
         run: ./gradlew --no-daemon --stacktrace clean build
 
-      - name: Launch Minecraft 26.3 client
+      - name: Launch Minecraft 26.3 client and assert model probe
         shell: bash
         run: |
           set +e
-          timeout --signal=TERM --kill-after=15s 180s xvfb-run -a ./gradlew --no-daemon --stacktrace runClient 2>&1 | tee client-launch.log
+          LIBGL_ALWAYS_SOFTWARE=1 timeout --signal=TERM --kill-after=15s 180s xvfb-run -s "-screen 0 1280x720x24 +extension GLX +render -noreset" ./gradlew --no-daemon --stacktrace runClient 2>&1 | tee client-launch.log
           status=${PIPESTATUS[0]}
           set -e
 
-          if grep -Fq "[OrzMC3D-Gate1] Fabric 26.3 client entrypoint loaded" client-launch.log; then
-            echo "Client entrypoint marker found."
-          else
-            echo "Client entrypoint marker missing; client startup is not proven."
-            exit 1
-          fi
+          required_markers=(
+            "[OrzMC3D-Gate1] Fabric 26.3 client entrypoint loaded"
+            "[OrzMC3D-Gate1-Capture] BEGIN model/quad probe"
+            "[OrzMC3D-Gate1-Capture] deterministic=true"
+            "[OrzMC3D-Gate1-Capture] worker handoff verified=true"
+            "[OrzMC3D-Gate1-Capture] END model/quad probe"
+          )
+          for marker in "${required_markers[@]}"; do
+            if grep -Fq "$marker" client-launch.log; then
+              echo "Verified marker: $marker"
+            else
+              echo "Missing required runtime marker: $marker"
+              exit 1
+            fi
+          done
 
           if [ "$status" -eq 0 ]; then
             echo "Client exited cleanly."
           elif [ "$status" -eq 124 ] || [ "$status" -eq 143 ]; then
-            echo "Client reached the mod entrypoint and was stopped by the 180-second timeout."
+            echo "Client runtime probe completed; client stopped by the 180-second timeout."
           else
             echo "Client process failed with exit code $status."
             exit "$status"
