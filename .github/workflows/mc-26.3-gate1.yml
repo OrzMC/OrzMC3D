@@ -1,0 +1,86 @@
+name: Minecraft 26.3 Gate 1
+
+on:
+  push:
+    branches:
+      - spike/mc-26.3-gate1
+    paths:
+      - "spikes/mc-26.3-gate1/**"
+      - ".github/workflows/mc-26.3-gate1.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mc-26.3-gate1-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-launch:
+    name: Clean build and client startup
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: spikes/mc-26.3-gate1
+
+    steps:
+      - name: Checkout isolated spike
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: gradle
+
+      - name: Set up headless display
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1-mesa-dri libglx-mesa0 libxrandr2 libxinerama1 libxcursor1 libxi6
+
+      - name: Verify Java and Gradle wrapper
+        run: |
+          java -version
+          chmod +x ./gradlew
+          ./gradlew --version
+
+      - name: Clean build
+        run: ./gradlew --no-daemon --stacktrace clean build
+
+      - name: Launch Minecraft 26.3 client
+        shell: bash
+        run: |
+          set +e
+          timeout --signal=TERM --kill-after=15s 180s xvfb-run -a ./gradlew --no-daemon --stacktrace runClient 2>&1 | tee client-launch.log
+          status=${PIPESTATUS[0]}
+          set -e
+
+          if grep -Fq "[OrzMC3D-Gate1] Fabric 26.3 client entrypoint loaded" client-launch.log; then
+            echo "Client entrypoint marker found."
+          else
+            echo "Client entrypoint marker missing; client startup is not proven."
+            exit 1
+          fi
+
+          if [ "$status" -eq 0 ]; then
+            echo "Client exited cleanly."
+          elif [ "$status" -eq 124 ] || [ "$status" -eq 143 ]; then
+            echo "Client reached the mod entrypoint and was stopped by the 180-second timeout."
+          else
+            echo "Client process failed with exit code $status."
+            exit "$status"
+          fi
+
+      - name: Upload build and launch logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mc-26.3-gate1-logs
+          path: |
+            spikes/mc-26.3-gate1/client-launch.log
+            spikes/mc-26.3-gate1/build/reports/
+          if-no-files-found: ignore
+          retention-days: 14
