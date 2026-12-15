@@ -197,3 +197,9 @@ Do not parallelize agents on Scene schema or capture API. One integration owner 
 
 ## 13. Explicit implementation boundary
 This is a review proposal only. It does not authorize production source code, Gradle/build files, runtime dependencies, executable workflows, releases, uploads, cloud services or changes to other OrzMC repositories. Implementation begins only after explicit owner approval.
+
+## 14. Normative P0 design specification
+
+The detailed, testable behavior for selection, capture semantics, texture/material fidelity, Scene v1, GLB structure, diagnostics, performance measurement and fixture coverage is specified in [P0 Design Specification](P0_DESIGN_SPEC.md). This specification supplements §§2–11 and is the implementation-facing source for acceptance details after owner approval. Where it conflicts with an older summary in this proposal, the more explicit P0 Design Specification takes precedence, subject to owner approval.
+
+The proposal remains unapproved and does not authorize production implementation.
