@@ -1,6 +1,6 @@
 # Research 06 — Minecraft 26.3 toolchain reassessment
 
-- Status: Current target reassessment; compatibility spike not yet run.
+- Status: Gate 1 disposable compatibility spike running; first build attempt exposed a spike Gradle configuration issue, now corrected; client startup not yet verified.
 - Checked: 2026-12-15
 - Owner decision: use Minecraft Java Edition 26.3 as the OrzMC3D product target, superseding the original 26.2 proposal.
 - Related: Issues #1, #2 and #6; ADR-0001; P0 Implementation Proposal.
@@ -26,20 +26,20 @@ The current Fabric Develop page, checked 2026-12-15, displays a newer 26.3 candi
 
 These are not one automatically proven compatible matrix. In particular, Loom 1.19-SNAPSHOT is a snapshot build, not a stable release. Prefer a reproducible stable combination for the first spike; evaluate newer components only when there is a concrete compatibility or bug-fix reason.
 
-## Candidate matrix for the disposable spike
+## Selected matrix for the disposable spike
 
 | Component | Conservative starting point | Status |
 |---|---|---|
 | Minecraft | 26.3 | Owner-selected target |
 | Java / Gradle JVM | 25 | Candidate; confirm exact launcher/runtime |
-| Fabric Loader | 0.19.5 | Official 26.3 release-time recommendation; compare with current 0.20.1 |
-| Fabric API | 0.166.0+26.3 | Current Fabric Develop page candidate; verify artifact and Loader compatibility |
-| Fabric Loom | 1.17 | Official 26.3 release-time recommendation; verify stable artifact |
-| Gradle | 9.6.0 | Official 26.3 release-time recommendation; verify selected Loom compatibility |
+| Fabric Loader | 0.20.1 | Matches the official Fabric example-mod 26.3 branch; runtime load still pending |
+| Fabric API | 0.169.0+26.3 | Matches the official Fabric example-mod 26.3 branch; runtime load still pending |
+| Fabric Loom | 1.19-SNAPSHOT | Matches the official Fabric example-mod 26.3 branch; snapshot, runtime/build validation pending |
+| Gradle | 9.8.2 | Matches the official Fabric example-mod 26.3 branch; wrapper startup verified in Actions |
 | Loom plugin ID | net.fabricmc.fabric-loom | Non-obfuscated Minecraft 26.1+ |
 | Mappings | Mojang unobfuscated names | Confirm exact resolved artifacts |
 
-Do not treat this as a frozen dependency lock. Gate 1 must resolve the exact artifacts, run a clean build, launch a clean 26.3 client, and record sanitized logs.
+This is the exact matrix currently exercised by the disposable spike, based on the official FabricMC/fabric-example-mod `26.3` branch. It is not yet a proven compatible matrix: Actions run #2 reached `:processResources` but failed because the spike enabled Gradle configuration cache while its Groovy resource-processing closure referenced `project` at execution time. Configuration cache has been disabled in the spike only. Run #3 is now executing the clean build; client launch remains pending.
 
 ## 26.3 migration and capture implications
 
@@ -51,7 +51,7 @@ Do not treat this as a frozen dependency lock. Gate 1 must resolve the exact art
 
 ## Required Gate 1 work
 
-1. Resolve a stable, mutually compatible 26.3 / Java 25 / Loader / API / Loom / Gradle combination.
+1. Validate the exact official-example 26.3 / Java 25 / Loader / API / Loom / Gradle combination in the disposable spike; if it fails for dependency compatibility, compare against the stable release-time matrix.
 2. Create only a disposable compatibility spike after owner authorization; do not mix it into production architecture.
 3. Build and launch a clean Minecraft 26.3 Fabric client.
 4. Verify actual 26.3 model lookup and state/model-part selection.
@@ -67,7 +67,7 @@ Do not treat this as a frozen dependency lock. Gate 1 must resolve the exact art
 - Scene schema, coordinate convention, P0 scope and GLB-first strategy are not changed by this version decision.
 - The capture API and exact version pins remain provisional until the 26.3 spike passes.
 - Issues #1 and #2 remain open until their runtime evidence exists.
-- No production code, build files, runtime dependencies, CI workflows or changes to other OrzMC repositories are authorized by this target decision alone.
+- Owner explicitly authorized a disposable Gate 1 spike and a narrowly scoped GitHub Actions workflow. No production implementation or changes to other OrzMC repositories are authorized.
 
 ## Sources
 
