@@ -45,3 +45,8 @@ The product target is now Minecraft Java Edition 26.3 with a Fabric client mod. 
 - No cloud publishing backend before local capture and export are validated.
 - No Paper plugin implementation before the Fabric client path proves the Scene protocol.
 - No premature extraction of a generic mod template.
+
+## P0 design review
+
+- [P0 Design Specification](docs/P0_DESIGN_SPEC.md)
+- [P0 Feasibility and Completeness Audit](docs/P0_DESIGN_AUDIT.md)
