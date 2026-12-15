@@ -1,7 +1,7 @@
 # Research 01 — Historical Minecraft 26.2 Fabric toolchain
 
 - Status: Historical; superseded as the product target by the owner's 2026-12-15 decision to use Minecraft 26.3.
--  Research conclusion; owner approval required before pinning build files.
+- Research conclusion; owner approval required before pinning build files.
 - Checked: 2026-12-13
 - Related: https://github.com/OrzMC/OrzMC3D/issues/1
 - Historical decision (superseded): retain Minecraft Java Edition 26.2. This report records the 26.2 candidate toolchain only; it is not the active product target.
