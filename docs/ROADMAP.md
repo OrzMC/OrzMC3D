@@ -12,7 +12,8 @@ Current phase: **Research and design — P0 proposal ready for owner review**. N
 - [ ] Approve licensing and asset-provenance policy.
 
 ## Phase 1 — Research reports (Issues #1–#5)
-- [x] Minecraft 26.2 + Fabric toolchain research report.
+- [x] Historical Minecraft 26.2 + Fabric toolchain research report.
+- [ ] Minecraft 26.3 toolchain reassessment and clean-client spike.
 - [x] Baked-model / quad capture feasibility report and disposable spike plan.
 - [x] Scene schema v1 and coordinate convention proposal.
 - [x] Threading, batching and memory design proposal.
