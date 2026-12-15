@@ -80,7 +80,7 @@ IDLE → VALIDATING → CAPTURING → SNAPSHOTTED → PROCESSING → EXPORTING �
 
 FAILED and CANCELLED are terminal states.
 - Validate bounds, dimension, loaded chunks and budgets before capture.
-- Capture deterministic batches in the game-owned context required by actual 26.2 APIs.
+- Capture deterministic batches in the game-owned context required by actual 26.3 APIs.
 - Cancel on world/dimension change or resource reload epoch change.
 - Transfer copied primitive buffers and texture bytes exactly once.
 - Process and serialize on workers.
@@ -129,7 +129,7 @@ Compile success alone does not pass runtime, fidelity, performance or export acc
 Accept/revise ADRs and resolve §10. Do not start before this gate.
 
 ### Gate 1 — Disposable compatibility and capture spike
-- Build/launch clean 26.2 Fabric client using proposed versions.
+- Build/launch clean 26.3 Fabric client using the selected candidate versions.
 - Prove actual model lookup, quad, UV, tint and sprite APIs.
 - Prove execution context and safe copied-data handoff.
 - Capture a tiny fixture and inspect generated GLB.
