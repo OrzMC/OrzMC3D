@@ -1,7 +1,8 @@
 # Research 02 — Fabric block-model and quad capture feasibility
 
 - Status: Feasible for a constrained P0; runtime proof still required.
-- Checked: 2026-12-13
+- Checked: 2026-12-15
+- Target update: Minecraft 26.3; this report's earlier API observations are not 26.3 runtime proof.
 - Related: https://github.com/OrzMC/OrzMC3D/issues/2
 
 ## Conclusion
@@ -25,7 +26,7 @@ P0 should support ordinary baked block models first. Fluids, block entities, ent
 9. Transfer only immutable primitive data and copied texture bytes to worker processing.
 10. Generate GLB and validate independently.
 
-Exact 26.2 class/method names and scheduling hooks must be confirmed against named game sources and resolved artifacts in a disposable spike. This report does not treat internal methods as stable API contracts.
+Exact 26.3 class/method names, model APIs, rendering changes and scheduling hooks must be confirmed against named game sources and resolved artifacts in a disposable spike. This report does not treat internal methods as stable API contracts.
 
 ## Coverage matrix
 
@@ -52,13 +53,13 @@ Exact 26.2 class/method names and scheduling hooks must be confirmed against nam
 - Preserve alpha semantics. Opaque, cutout and blend paths need different material treatment.
 - Model-space geometry does not include all shader effects, animated textures, custom renderers or GPU-only effects.
 
-## 26.2 rendering implications
+## 26.3 rendering implications
 
-Fabric's 26.2 porting note describes optional Vulkan alongside OpenGL and warns against raw OpenGL use. Fabric rendering documentation describes the modern extraction/render-state direction. OrzMC3D should avoid raw OpenGL, framebuffer scraping and assumptions that render-owned state is safe on workers. P0 should extract model/resource data, not render a frame and read pixels back.
+Fabric's 26.3 release notes identify rendering as a major area of technical change. Do not assume 26.2 render/model APIs or thread ownership carry forward unchanged; confirm the exact 26.3 client behavior. Avoid raw OpenGL and framebuffer scraping. Fabric rendering documentation describes the modern extraction/render-state direction. OrzMC3D should avoid raw OpenGL, framebuffer scraping and assumptions that render-owned state is safe on workers. P0 should extract model/resource data, not render a frame and read pixels back.
 
 ## Disposable spike
 
-1. Launch a clean 26.2 Fabric client with the candidate toolchain.
+1. Launch a clean 26.3 Fabric client with the selected candidate toolchain.
 2. Capture stone, stairs, fence, door, glass, leaves, torch, slab, water, tintable foliage and one resource-pack block.
 3. Record quad count, vertex positions, UVs, tint index, sprite identity and render classification.
 4. Compare geometry and textures in-game and in an independent GLB viewer.
@@ -78,9 +79,10 @@ Fabric's 26.2 porting note describes optional Vulkan alongside OpenGL and warns 
 
 ## Sources
 
-- Fabric 26.2 porting note: https://fabricmc.net/2026/06/15/262.html
+- Fabric 26.3 porting note: https://fabricmc.net/2026/09/15/263.html
+- Fabric 26.3 porting guide: https://docs.fabricmc.net/develop/porting/index
 - Fabric rendering concepts: https://docs.fabricmc.net/develop/rendering/basic-concepts
-- Meshify README (26.2 support and stated features): https://github.com/BakerIsCoding/Meshify
+- Meshify README (26.2 support noted at time of review; not evidence of 26.3 compatibility): https://github.com/BakerIsCoding/Meshify
 - Fabric API releases: https://github.com/FabricMC/fabric-api/releases
 
 
@@ -99,4 +101,4 @@ Reviewed source files:
 - https://github.com/BakerIsCoding/Meshify/blob/master/src/main/java/com/norwood/meshify/export/BakedQuads.java
 - https://github.com/BakerIsCoding/Meshify/blob/master/src/main/java/com/norwood/meshify/ExportJob.java
 
-This cross-check strengthens the feasibility assessment, but does not remove the requirement for an independent 26.2 spike. No Meshify code was copied.
+This cross-check strengthens the feasibility assessment, but does not remove the requirement for an independent 26.3 spike. No Meshify code was copied.
