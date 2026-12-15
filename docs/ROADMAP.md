@@ -17,8 +17,8 @@ Current phase: **Research and design — P0 proposal ready for owner review**. N
 - [x] Scene schema v1 and coordinate convention proposal.
 - [x] Threading, batching and memory design proposal.
 - [x] Code, dependency and Minecraft asset provenance policy.
-- [ ] Verify the selected stable Loom 1.17 artifact and launch a clean 26.2 client.
-- [ ] Run real-client model/quad and GLB fidelity spike.
+- [ ] Reassess 26.3 toolchain candidates and launch a clean 26.3 client.
+- [ ] Run 26.3 real-client model/quad and GLB fidelity spike.
 - [ ] Benchmark tick impact, memory and cancellation behavior.
 - [ ] Obtain owner approval for Scene, platform and licensing decisions.
 
@@ -41,7 +41,7 @@ Implementation may begin only after the owner explicitly approves:
 - test matrix and acceptance evidence
 - license and asset policy
 
-P0 target: a selected vanilla build becomes a textured GLB with diagnostics and independent-viewer validation.
+P0 target: a selected 26.3 vanilla build becomes a textured GLB with diagnostics and independent-viewer validation.
 
 ## Phase 3 — Fidelity and product workflow
 - special blocks and block entities
