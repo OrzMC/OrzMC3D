@@ -10,7 +10,7 @@ Prove the combined 26.3 toolchain with the smallest possible client-only mod:
 - A clean Minecraft 26.3 client launches with the spike mod loaded.
 - The client entrypoint emits a recognizable startup marker.
 
-No capture code, production architecture, CI workflow, publishing, or third-party runtime dependency is included in this first checkpoint.
+No capture code, production architecture, publishing, or third-party runtime dependency is included in this first checkpoint. A narrowly scoped GitHub Actions workflow builds and launches this disposable spike only.
 
 ## Candidate versions
 
@@ -42,12 +42,12 @@ Expected runtime marker:
 
 ## Current execution status
 
-The ChatGPT execution container is currently unsuitable for running this spike:
+Local execution in the ChatGPT execution container is unsuitable for running this spike:
 - Installed JVM: OpenJDK 21.0.12; required target: Java 25.
 - Gradle executable: not installed.
 - Outbound DNS/network: unavailable (Fabric Maven/Gradle distribution hosts cannot be resolved).
 
-Therefore no build or client launch is claimed. The scaffold is prepared for execution in a JDK 25 + network-enabled environment. This environment limitation is not evidence of a Fabric incompatibility.
+Therefore no local build or client launch is claimed. The isolated GitHub Actions workflow is the intended JDK 25 + network-enabled execution environment. This local environment limitation is not evidence of a Fabric incompatibility.
 
 ## Gate 1 exit criteria
 
@@ -57,6 +57,8 @@ Therefore no build or client launch is claimed. The scaffold is prepared for exe
 - [ ] `runClient` launches a clean 26.3 client.
 - [ ] Mod metadata and client entrypoint load without errors.
 - [ ] Sanitized build and launch logs are attached to Issue #1.
+
+Workflow: [Minecraft 26.3 Gate 1](../../.github/workflows/mc-26.3-gate1.yml). It is registered on the default branch but only runs for changes to this spike branch/path (or manual dispatch).
 
 ## Boundary
 
