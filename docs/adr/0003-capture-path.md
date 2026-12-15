@@ -31,6 +31,6 @@ Run the disposable 26.3 capture spike. Confirm actual API access, thread ownersh
 
 ## References
 - https://docs.fabricmc.net/develop/rendering/basic-concepts
-- https://fabricmc.net/2026/06/15/262.html
+- https://fabricmc.net/2026/09/15/263.html
 - https://github.com/BakerIsCoding/Meshify
 - ../research/02-model-capture-feasibility.md
