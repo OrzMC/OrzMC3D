@@ -2,7 +2,7 @@
 
 - Status: **Proposed — owner approval required**
 - Date: 2026-12-13
-- Related: Issue #6; TDD §6
+- Related: Issue #6; TDD §6; [P0 Design Specification](../P0_DESIGN_SPEC.md)
 
 ## Context
 The first milestone needs a portable artifact that carries mesh geometry, material definitions and textures and can be inspected independently of Minecraft.
@@ -11,7 +11,7 @@ The first milestone needs a portable artifact that carries mesh geometry, materi
 - GLB (binary glTF 2.0) is the only required P0 export format.
 - Exporter consumes an immutable SceneSnapshot and has no Minecraft dependency.
 - Embed supported texture payloads in local GLB, with provenance metadata and an adjacent provenance report where the format cannot express policy details.
-- Validate output with an independent validator and at least one independent viewer.
+- Validate output with an independent structural validator and at least two independent viewer implementations across the acceptance suite.
 - OBJ/MTL is deferred to P1; STL/3MF to the print pipeline.
 
 ## Alternatives
