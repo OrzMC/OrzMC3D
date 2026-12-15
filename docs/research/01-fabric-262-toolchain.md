@@ -1,9 +1,10 @@
-# Research 01 — Minecraft 26.2 Fabric toolchain
+# Research 01 — Historical Minecraft 26.2 Fabric toolchain
 
-- Status: Research conclusion; owner approval required before pinning build files.
+- Status: Historical; superseded as the product target by the owner's 2026-12-15 decision to use Minecraft 26.3.
+-  Research conclusion; owner approval required before pinning build files.
 - Checked: 2026-12-13
 - Related: https://github.com/OrzMC/OrzMC3D/issues/1
-- Decision: retain Minecraft Java Edition 26.2 as the proposed target. The toolchain is viable.
+- Historical decision (superseded): retain Minecraft Java Edition 26.2. This report records the 26.2 candidate toolchain only; it is not the active product target.
 
 ## Compatibility matrix
 
@@ -53,4 +54,4 @@ This is a candidate matrix, not permission to add build files. The stable Loom 1
 - High: 26.2, Loader 0.19.3 at launch, Loom 1.17 line, Gradle 9.5.1, Fabric API 0.161.1+26.2, non-remapped Loom plugin ID.
 - Medium-high: Java 25 for 26.2, inferred from the 26.1+ requirement and current 26.x practice; verify with the actual 26.2 wrapper and client launch.
 - Open: clean 26.2 launch and exact minimum versions if newer compatible patches are selected.
-- Owner decision: retain 26.2 unless product priorities independently justify a target change. No change is recommended by this research.
+- Superseded: owner selected Minecraft 26.3 on 2026-12-15. See [Research 06 — 26.3 toolchain reassessment](06-minecraft-263-toolchain.md).
