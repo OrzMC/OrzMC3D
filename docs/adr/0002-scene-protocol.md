@@ -2,7 +2,7 @@
 
 - Status: **Proposed — owner approval required**
 - Date: 2026-12-13
-- Related: Issue #3; TDD §3
+- Related: Issue #3; TDD §3; [P0 Design Specification](../P0_DESIGN_SPEC.md)
 
 ## Context
 Capture, processing, exporters, preview and future sharing need a Minecraft-independent interchange contract.
@@ -35,6 +35,7 @@ Approve axes, origin and units; validate an isolated block and asymmetric multi-
 1. Approve axis/origin/unit contract.
 2. Approve document-scoped IDs with optional canonical hashes (recommended).
 3. Approve attribution metadata as opt-in.
+4. Approve the proposed identity policy: document UUID per export; resource IDs document-scoped; canonical hashes optional for deduplication only.
 
 ## References
 - https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html
