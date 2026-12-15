@@ -39,7 +39,7 @@ jobs:
       - name: Set up headless display and software OpenGL
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb mesa-utils libgl1-mesa-dri libglx-mesa0 libxrandr2 libxinerama1 libxcursor1 libxi6
+          sudo apt-get install -y xvfb mesa-utils mesa-vulkan-drivers libgl1-mesa-dri libglx-mesa0 libxrandr2 libxinerama1 libxcursor1 libxi6
 
       - name: Verify Java, Gradle wrapper, and GLX
         run: |
@@ -55,7 +55,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          LIBGL_ALWAYS_SOFTWARE=1 timeout --signal=TERM --kill-after=15s 180s xvfb-run -s "-screen 0 1280x720x24 +extension GLX +render -noreset" ./gradlew --no-daemon --stacktrace runClient 2>&1 | tee client-launch.log
+          LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1 VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json timeout --signal=TERM --kill-after=15s 180s xvfb-run -s "-screen 0 1280x720x24 +extension GLX +render -noreset" ./gradlew --no-daemon --stacktrace runClient 2>&1 | tee client-launch.log
           status=${PIPESTATUS[0]}
           set -e
 
