@@ -3,22 +3,22 @@
 - Status: **Ready for owner review; not authorized for implementation**
 - Prepared: 2026-12-13
 - Scope: local Fabric client capture → immutable Scene → textured GLB
-- Target: Minecraft Java Edition 26.2
+- Target: Minecraft Java Edition 26.3
 
 ## 1. Executive decision
 
-Proceed with a narrowly scoped, client-only Fabric vertical slice after owner acceptance of the proposed ADRs and resolution of §10. The project is technically plausible, but two runtime-critical facts remain unproven: clean 26.2 toolchain/client launch and faithful, correctly threaded extraction of ordinary baked-model quads and texture data.
+Proceed with a narrowly scoped, client-only Fabric vertical slice after owner acceptance of the proposed ADRs and resolution of §10. The project is technically plausible, but two runtime-critical facts remain unproven: clean 26.3 toolchain/client launch and faithful, correctly threaded extraction of ordinary baked-model quads and texture data.
 
 No implementation is authorized by this proposal.
 
 ## 2. P0 user outcome
 
-A player selects a bounded region in a local Minecraft 26.2 client, starts capture, sees progress and diagnostics, and explicitly exports a textured GLB to a local path. The GLB opens in an independent viewer and its geometry/texture fidelity is checked against known in-game fixtures.
+A player selects a bounded region in a local Minecraft 26.3 client, starts capture, sees progress and diagnostics, and explicitly exports a textured GLB to a local path. The GLB opens in an independent viewer and its geometry/texture fidelity is checked against known in-game fixtures.
 
 ## 3. P0 scope
 
 ### Included
-- Fabric client mod for Minecraft 26.2 only.
+- Fabric client mod for Minecraft 26.3 only.
 - Region selection and bounds/volume validation.
 - Loaded-chunk validation; no implicit unloaded-as-air behavior.
 - Incremental capture of ordinary baked block models.
@@ -45,14 +45,14 @@ A standard baked-model modded block may work best-effort; this does not imply cu
 
 | Component | Proposed version | Status |
 |---|---|---|
-| Minecraft | 26.2 | Target proposal |
+| Minecraft | 26.3 | Owner-selected target |
 | Java / Gradle JVM | 25 | Candidate; clean launch required |
-| Fabric Loader | 0.19.3 | Candidate |
-| Fabric API | 0.161.1+26.2 | Candidate |
-| Fabric Loom | 1.17 stable | Release tag confirmed; compatibility spike required |
-| Gradle Wrapper | 9.5.1 | Candidate |
+| Fabric Loader | 0.19.5 (conservative) / 0.20.1 (current page) | Candidate; resolve during spike |
+| Fabric API | 0.166.0+26.3 | Candidate; verify against selected Loader/Loom |
+| Fabric Loom | 1.17 (official 26.3 release guidance); 1.19-SNAPSHOT (current develop page) | Prefer stable candidate; compatibility spike required |
+| Gradle Wrapper | 9.6.0 (official 26.3 release guidance) | Candidate; confirm Loom compatibility |
 | Loom plugin | net.fabricmc.fabric-loom | Candidate |
-| Mappings | Mojang unobfuscated names | Verify resolved 26.2 artifacts |
+| Mappings | Mojang unobfuscated names | Verify resolved 26.3 artifacts |
 
 Do not create build files or lockfiles until the owner approves this matrix and the disposable toolchain spike passes. Avoid unnecessary runtime dependencies. Select any GLB library only after license, maintenance, API and memory review.
 
@@ -105,7 +105,7 @@ These are starting hypotheses. Benchmarks may revise them with evidence. Enforce
 | ID | Area | Required evidence | Pass condition |
 |---|---|---|---|
 | A01 | Build | Clean build log | Candidate toolchain resolves and compiles |
-| A02 | Runtime | Clean local 26.2 client launch | Mod loads without crash or critical warnings |
+| A02 | Runtime | Clean local 26.3 client launch | Mod loads without crash or critical warnings |
 | A03 | Selection | Manual fixture and bounds report | Correct integer bounds, volume and origin |
 | A04 | Chunk safety | Fixture crossing unloaded chunk | Explicit failure/gap; never silently air |
 | A05 | Geometry | Stone, slab, stairs, fence, door, rail, plant, torch | Correct visible geometry and transforms |
@@ -160,7 +160,7 @@ Do not parallelize agents on Scene schema or capture API. One integration owner 
 
 ## 10. Owner decisions required
 
-1. Platform: approve Minecraft 26.2 + Fabric client-only P0.
+1. Platform: approve Minecraft 26.3 + Fabric client-only P0.
 2. Scene coordinates: approve right-handed +X east, +Y up, +Z south; one block = one meter; origin = selection minimum corner.
 3. Scene identity: approve document-scoped IDs with optional canonical content hashes (recommended).
 4. Capture fidelity: accept ordinary baked models, not pixel-perfect rendering; fluids/block entities/custom renderers deferred.
@@ -173,7 +173,7 @@ Do not parallelize agents on Scene schema or capture API. One integration owner 
 
 | Risk / unknown | Impact | Required resolution |
 |---|---|---|
-| Exact 26.2 API/runtime compatibility | Blocks implementation | Clean toolchain/client spike |
+| Exact 26.3 API/runtime compatibility | Blocks implementation | Clean toolchain/client spike |
 | Model lookup and quad thread ownership | Crash or invalid geometry | Source/artifact inspection plus runtime assertions |
 | UV/sprite atlas extraction | Incorrect textures | Golden fixtures and independent viewer |
 | Tint/context semantics | Wrong foliage colors | Fixture tests; document unsupported context |
