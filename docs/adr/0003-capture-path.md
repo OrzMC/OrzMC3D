@@ -2,7 +2,7 @@
 
 - Status: **Proposed — owner approval required**
 - Date: 2026-12-13
-- Related: Issue #2; TDD §4, §5
+- Related: Issue #2; TDD §4, §5; [P0 Design Specification](../P0_DESIGN_SPEC.md)
 
 ## Context
 Minecraft visuals include baked models, fluids, block entities, entities and custom renderers. The first release needs a tractable subset without claiming full visual fidelity.
