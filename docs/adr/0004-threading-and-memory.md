@@ -8,7 +8,7 @@
 World traversal and model/resource access have game-owned lifecycle and thread constraints. Geometry processing and file generation should not stall client ticks.
 
 ## Decision proposal
-- Live World, block state, block entity, model and renderer access stays in the exact game/render-owned context required by 26.2 APIs.
+- Live World, block state, block entity, model and renderer access stays in the exact game/render-owned context required by 26.3 APIs.
 - Transfer only copied primitive buffers, identifiers and immutable texture bytes to pure processing.
 - Worker and I/O executors must not reference Minecraft runtime objects or GPU resources.
 - Capture is incremental, deterministic, cancellable and bounded by elapsed time and block count.
@@ -34,5 +34,5 @@ Measure median/p95 batch time, tick impact, allocations, peak heap, output size,
 
 ## References
 - https://docs.fabricmc.net/develop/rendering/basic-concepts
-- https://fabricmc.net/2026/06/15/262.html
+- https://fabricmc.net/2026/09/15/263.html
 - ../research/04-threading-memory-design.md
