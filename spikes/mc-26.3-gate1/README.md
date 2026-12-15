@@ -28,7 +28,7 @@ This is a current official example configuration, not yet a locally verified com
 
 Requires JDK 25 and network access to the official Maven/Gradle artifact repositories.
 
-After the Gradle wrapper files are present:
+The Gradle wrapper scripts, JAR, and properties are included in this spike:
 ```sh
 ./gradlew --version
 ./gradlew clean build
