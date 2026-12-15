@@ -2,7 +2,7 @@
 
 - Status: **Proposed — owner approval required**
 - Date: 2026-12-13
-- Related: Issue #4; TDD §5
+- Related: Issue #4; TDD §5; [P0 Design Specification](../P0_DESIGN_SPEC.md)
 
 ## Context
 World traversal and model/resource access have game-owned lifecycle and thread constraints. Geometry processing and file generation should not stall client ticks.
@@ -20,7 +20,7 @@ Initial profiling knobs, not guarantees:
 - 256–1,024 positions per batch, adapted by elapsed time.
 - 64³ selected-volume ceiling.
 - 256 MiB raw Scene buffer budget.
-- 512 MiB total working-set budget.
+- 512 MiB additional capture/export working-set budget (definition and measurement method must be confirmed; not the total process heap).
 - 128 MiB texture decode budget.
 
 ## Alternatives
