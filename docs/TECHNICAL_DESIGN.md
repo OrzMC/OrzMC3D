@@ -6,7 +6,7 @@
 - Initial integration: Fabric client mod
 - Java baseline: 25 (candidate; verify in exact 26.3 spike)
 - Scope: architecture and contracts; not an implementation specification for every game-version API detail
-- P0 gate: [Implementation Proposal](P0_IMPLEMENTATION_PROPOSAL.md)
+- P0 gate: [Implementation Proposal](P0_IMPLEMENTATION_PROPOSAL.md) · [P0 Design Specification](P0_DESIGN_SPEC.md) · [P0 Design Audit](P0_DESIGN_AUDIT.md)
 - ADR index: [Platform](adr/0001-platform-and-toolchain.md) · [Scene](adr/0002-scene-protocol.md) · [Capture](adr/0003-capture-path.md) · [Threading](adr/0004-threading-and-memory.md) · [GLB](adr/0005-glb-export.md) · [Asset policy](adr/0006-code-and-asset-policy.md)
 
 ## Research addendum (2026-12-13)
@@ -48,6 +48,10 @@ Live Minecraft state remains on the game/render-owned context proven by the targ
 Original source code, third-party dependencies and captured game assets are separate rights domains. Meshify is a reference only; no code reuse without file-level provenance review. Public upload must fail closed for unknown/prohibited asset redistribution status. Product and future template licenses remain owner decisions.
 
 ---
+
+## P0 normative design reference
+
+The P0 user interaction, selection bounds, capture semantics, texture/material behavior, Scene contract, GLB validation, diagnostics, resource budgets and fixture matrix are specified in [P0_DESIGN_SPEC.md](P0_DESIGN_SPEC.md). This TDD remains the architecture overview; the P0 specification is the detailed acceptance reference, subject to owner approval.
 
 ## 1. Product scope and sequence
 
