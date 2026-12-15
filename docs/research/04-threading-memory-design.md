@@ -104,7 +104,7 @@ Record median/p95 batch time, tick impact, allocations, peak heap, output bytes,
 ## Sources and evidence limits
 
 - Fabric rendering concepts: https://docs.fabricmc.net/develop/rendering/basic-concepts
-- Fabric 26.2 porting note: https://fabricmc.net/2026/09/15/263.html
+- Fabric 26.3 release note: https://fabricmc.net/2026/09/15/263.html
 - Numeric budgets and batch timings are engineering hypotheses to validate, not official Minecraft/Fabric guarantees.
 
 
