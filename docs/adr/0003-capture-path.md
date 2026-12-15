@@ -27,7 +27,7 @@ Framebuffer/GPU readback is rejected because it loses semantic geometry/material
 P0 GLB represents supported model geometry and source textures, not a pixel-perfect render. Standard baked-model modded blocks may work best-effort; custom renderers are unsupported. Missing chunks must fail validation or be explicitly represented, never silently become air.
 
 ## Validation required
-Run the disposable 26.2 capture spike. Confirm actual API access, thread ownership, model selection, culling, tint, UV and sprite extraction. Compare fixtures in-game and in a second GLB viewer. No production implementation before owner approval.
+Run the disposable 26.3 capture spike. Confirm actual API access, thread ownership, model selection, culling, tint, UV and sprite extraction. Compare fixtures in-game and in a second GLB viewer. No production implementation before owner approval.
 
 ## References
 - https://docs.fabricmc.net/develop/rendering/basic-concepts
